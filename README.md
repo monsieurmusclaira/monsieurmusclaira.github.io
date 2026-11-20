@@ -37,7 +37,7 @@ public/          Static files served as-is (includes CNAME)
 
 ## Development
 
-Development and CI use Node 22.23.4, pinned in `.nvmrc`. The installed Astro and MDX versions require at least Node 22.23.4.
+Development and CI use Node 24.22.2 (LTS), pinned in `.nvmrc`; `engines` requires at least that version. Native bindings follow the Node architecture, so run `npm ci` again after switching Node builds.
 
 ```bash
 nvm use          # select the pinned runtime (when using nvm)
