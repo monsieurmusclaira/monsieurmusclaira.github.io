@@ -1,3 +1,6 @@
+---
+import { SITE_NAME } from '../config';
+---
 <section class="home-hero relative min-h-dvh w-full bg-black" aria-labelledby="home-role">
 	<div class="home-hero-frame">
 	<video class="home-hero-video" width="1800" height="800"
@@ -10,7 +13,7 @@
 		Your browser does not support the video
 		</video>
 	<div class="home-hero-copy z-10 text-center">
-    <h1 id="home-role" class="font-serif text-base-100/85">Cinematographer &amp; Director</h1>
+    <h1 id="home-role" class="font-serif text-base-100/85"><span class="sr-only">{SITE_NAME}, </span>Cinematographer &amp; Director</h1>
     <p class="mt-3 font-sans text-[10px] tracking-[0.18em] uppercase text-muted">Belgium · Fiction, documentary &amp; VR</p>
   </div>
 	</div>

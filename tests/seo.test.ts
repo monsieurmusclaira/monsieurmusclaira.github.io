@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { SITE_NAME } from "../src/config";
 
 const home = "dist/index.html";
 const projectSlugs = readdirSync("src/content/projects")
@@ -76,22 +77,10 @@ describe("built-site SEO invariants", () => {
     expect(profile).not.toHaveProperty("hasPart");
   });
 
-  it("uses video.other only for projects with embedded video", () => {
-    expect(html(home)).toContain('<meta property="og:type" content="website"');
-    for (const s of projectSlugs) {
-      const source = readFileSync(`src/content/projects/${s}.mdx`, "utf-8");
-      const hasVideo = /^videos:\s*\n/m.test(source);
-      const project = html(`dist/projects/${s}/index.html`);
-      expect(project).toContain(
-        `<meta property="og:type" content="${hasVideo ? "video.other" : "website"}"`,
-      );
-    }
-  });
-
-  it("renders each curated project SEO title unchanged", () => {
+  it("renders each curated project SEO title followed by the site name", () => {
     for (const s of projectSlugs) {
       expect(html(`dist/projects/${s}/index.html`)).toContain(
-        `<title>${projectSeoTitle(s)}</title>`,
+        `<title>${projectSeoTitle(s)} | ${SITE_NAME}</title>`,
       );
     }
   });
@@ -232,5 +221,68 @@ describe("structured data and head hygiene", () => {
       expect(doc).toMatch(/<link rel="canonical"/);
       expect(doc).toContain('<meta property="og:locale" content="en_GB"');
     }
+  });
+});
+
+describe("search and social metadata (2026-11-09 audit, C1–C7)", () => {
+  const allPages = [
+    "dist/index.html", "dist/about/index.html", "dist/behind-the-scenes/index.html", "dist/404.html",
+    ...projectSlugs.map((s) => `dist/projects/${s}/index.html`),
+  ];
+  const text = (fragment: string) =>
+    fragment.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const meta = (doc: string, property: string) =>
+    doc.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
+  const frontmatter = (slug: string, key: string) =>
+    readFileSync(`src/content/projects/${slug}.mdx`, "utf-8").match(new RegExp(`^${key}:\\s*["']?([^"'\\n]+)["']?\\s*$`, "m"))?.[1];
+
+  it("names the owner in the home h1", () => {
+    const h1 = html(home).match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1];
+    expect(text(h1).startsWith(SITE_NAME)).toBe(true);
+  });
+
+  it("ends every project title with the site name and keeps it within 70 characters", () => {
+    for (const s of projectSlugs) {
+      const title = text(html(`dist/projects/${s}/index.html`).match(/<title>(.*?)<\/title>/)![1]);
+      expect(title.endsWith(` | ${SITE_NAME}`), title).toBe(true);
+      expect(title.length, title).toBeLessThanOrEqual(70);
+    }
+  });
+
+  it("uses the plain site name as og:site_name", () => {
+    for (const page of allPages) expect(meta(html(page), "og:site_name"), page).toBe(SITE_NAME);
+  });
+
+  it("declares og:type website on every page", () => {
+    for (const page of allPages) expect(meta(html(page), "og:type"), page).toBe("website");
+  });
+
+  it("sizes every social card 1200x630 except the registered home poster", () => {
+    for (const page of allPages.filter((p) => !p.endsWith("404.html"))) {
+      const size = `${meta(html(page), "og:image:width")}x${meta(html(page), "og:image:height")}`;
+      expect(size, page).toBe(page === home ? "1800x800" : "1200x630");
+    }
+  });
+
+  it("dates project schema only when the project has a year", () => {
+    for (const s of projectSlugs) {
+      const url = `https://victormaes.com/projects/${s}/`;
+      const node = jsonLd(html(`dist/projects/${s}/index.html`)).find((e) => e["@id"] === url);
+      const year = frontmatter(s, "year");
+      if (year) expect(node.dateCreated, s).toBe(year);
+      else expect(node, s).not.toHaveProperty("dateCreated");
+    }
+  });
+
+  it("names each project breadcrumb with the project title", () => {
+    for (const s of projectSlugs) {
+      const crumbs = jsonLd(html(`dist/projects/${s}/index.html`)).find((e) => e["@type"] === "BreadcrumbList");
+      expect(crumbs.itemListElement[1].name, s).toBe(frontmatter(s, "title"));
+    }
+  });
+
+  it("titles the behind-the-scenes page in its h1", () => {
+    const h1 = html("dist/behind-the-scenes/index.html").match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1];
+    expect(text(h1)).toBe("Behind the Scenes");
   });
 });

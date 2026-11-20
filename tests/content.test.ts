@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { projectSchema } from "../src/lib/project-schema";
+import { SITE_NAME } from "../src/config";
 
 const DIR = "src/content/projects";
 
@@ -35,8 +36,9 @@ describe("project frontmatter SEO invariants", () => {
     });
 
     it(`${slug} has a non-empty seoTitle and hero alt text`, () => {
-      expect(data.seoTitle.length).toBeGreaterThanOrEqual(45);
-      expect(data.seoTitle.length).toBeLessThanOrEqual(60);
+      // The page title is `${seoTitle} | ${SITE_NAME}`, capped at 70 characters.
+      expect(data.seoTitle.length).toBeGreaterThan(0);
+      expect(`${data.seoTitle} | ${SITE_NAME}`.length).toBeLessThanOrEqual(70);
       expect(data.hero.alt.length).toBeGreaterThan(0);
     });
 

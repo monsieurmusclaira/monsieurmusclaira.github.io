@@ -10,13 +10,14 @@ import Polaroid from '../components/Polaroid.astro';
 import ScrapbookNote from '../components/ScrapbookNote.astro';
 import '../styles/polaroid.css';
 export const meta = {
-    title: 'A journey in pictures',
+    title: 'Behind the Scenes',
+    credit: 'A journey in pictures',
     heroImage: '/img/eversinceihavebeenflying/bts/IMG-20230813-WA0062.jpg',
     imageposition: "50% 50%",
     imageAlt: 'Film crew working among cotton plants, with a camera operator in the foreground and two people further into the field',
 };
 
-<ProjectHero title={meta.title} heroImage={meta.heroImage} alt={meta.imageAlt} imageposition={meta.imageposition} scrollTarget="bts-board" />
+<ProjectHero title={meta.title} credit={meta.credit} heroImage={meta.heroImage} alt={meta.imageAlt} imageposition={meta.imageposition} scrollTarget="bts-board" />
 
 <div id="bts-board" class="bts-board scroll-mt-24">
 

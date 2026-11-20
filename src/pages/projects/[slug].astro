@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectPage from "../../components/ProjectPage.astro";
 import type { InferGetStaticPropsType } from "astro";
 import { sortByOrder, nextSlug, prevSlug, validateProjectOrder, requireProject } from "../../lib/projects";
+import { SITE_NAME } from "../../config";
 
 export async function getStaticPaths() {
   const all = await getCollection("projects");
@@ -39,8 +40,8 @@ const { Content } = await render(entry);
 const { description, hero } = entry.data;
 
 // Each project owns a curated, descriptive title in frontmatter so search
-// results retain the film type and cinematography/direction intent.
-const headTitle = entry.data.seoTitle;
+// results retain the film type; the site name is appended here, once.
+const headTitle = `${entry.data.seoTitle} | ${SITE_NAME}`;
 ---
 
 <BaseLayout
@@ -51,6 +52,7 @@ const headTitle = entry.data.seoTitle;
   frontmatter={{
     director: entry.data.director,
     genre: entry.data.genre,
+    year: entry.data.year,
     projectTitle: entry.data.title,
     role: entry.data.role,
     schemaType: entry.data.schemaType,

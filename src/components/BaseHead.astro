@@ -17,6 +17,9 @@ export interface Props {
 	image?: string;
 	imageAlt?: string;
 	noindex?: boolean;
+	/** Sharp crop anchor for the 1200x630 social card (e.g. "top"); centre by default. */
+	imagePosition?: string;
+	year?: string;
 	director?: string;
 	genre?: string;
 	projectTitle?: string;
@@ -27,7 +30,7 @@ export interface Props {
 	videos?: ProjectData['videos'];
 }
 
-const { title, description, image, imageAlt, noindex, director, genre, projectTitle: suppliedProjectTitle, role, schemaType, awards, featuredAward, videos } = Astro.props;
+const { title, description, image, imageAlt, noindex, imagePosition, year, director, genre, projectTitle: suppliedProjectTitle, role, schemaType, awards, featuredAward, videos } = Astro.props;
 
 // Social-card image alt: describe the actual photo when the page provides it,
 // otherwise fall back to the page title.
@@ -47,7 +50,8 @@ if (image) {
     ogImageWidth = publicDimensions.width;
     ogImageHeight = publicDimensions.height;
   } else {
-    const optimized = await getImage({ src: await resolveImage(image), format: 'jpeg', width: 1200 });
+    // Cards expect 1.91:1; cropping here keeps platforms from cropping unpredictably.
+    const optimized = await getImage({ src: await resolveImage(image), format: 'jpeg', width: 1200, height: 630, fit: 'cover', ...(imagePosition ? { position: imagePosition } : {}) });
     ogImage = new URL(optimized.src, SITE_URL).href;
     ogImageWidth = optimized.attributes.width ?? null;
     ogImageHeight = optimized.attributes.height ?? null;
@@ -60,8 +64,6 @@ const pageType = Astro.url.pathname.startsWith('/projects/') ? 'project'
   : Astro.url.pathname.startsWith('/behind-the-scenes') ? 'bts'
   : 'page';
 
-// Use a video object type only when the project actually has an embedded video.
-const ogType = pageType === 'project' && (videos?.length ?? 0) > 0 ? 'video.other' : 'website';
 
 // The About portrait, as the same 1200px JPEG already used for its social card.
 const portrait = await getImage({ src: await resolveImage('/img/about/IMG_2507-unblur.jpg'), format: 'jpeg', width: 1200 });
@@ -181,6 +183,7 @@ if (pageType === 'home') {
     ...(ogImage ? { "image": ogImage } : {}),
     ...(directors ? (isMovie ? { director: directors } : { creator: directors }) : {}),
     ...(genre ? { "genre": genre } : {}),
+    ...(year ? { "dateCreated": year } : {}),
 
     ...(awardList.length ? { "award": awardList } : {}),
     ...(videoObjects.length ? (isMovie ? { trailer: videoObjects } : { video: videoObjects }) : {}),
@@ -256,7 +259,7 @@ const breadcrumbSchema = pageType === 'home' ? null : {
     {
       "@type": "ListItem",
       "position": 2,
-      "name": title.split(' | ')[0].split(' — ')[0].replace(/\s*\(\d{4}\)$/, '').trim(),
+      "name": pageType === 'project' && suppliedProjectTitle ? suppliedProjectTitle : title.split(' | ')[0].split(' — ')[0].trim(),
       "item": canonicalURL.toString()
     }
   ]
@@ -294,9 +297,9 @@ const schemas = [personSchema, websiteSchema, pageSchema, breadcrumbSchema, film
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content={ogType} />
+<meta property="og:type" content="website" />
 <meta property="og:locale" content="en_GB" />
-<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
