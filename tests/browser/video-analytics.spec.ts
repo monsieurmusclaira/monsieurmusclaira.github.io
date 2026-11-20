@@ -111,6 +111,30 @@ test('GA4 loads automatically and route changes count once across back and forwa
   expect(config[2]).toMatchObject({ send_page_view: false });
 });
 
+test('GA4 waits until the page has loaded before fetching gtag.js', async ({ page, baseURL }) => {
+  await productionHost(page, baseURL!);
+  // Slow images, as on a phone connection, so `load` arrives well after the page is interactive.
+  await page.route(/\.(webp|jpe?g)$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.fallback();
+  });
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__loadFired = false;
+    addEventListener('load', () => { w.__loadFired = true; });
+    new MutationObserver((records) => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node instanceof HTMLScriptElement && node.src.startsWith('https://www.googletagmanager.com/')) w.__gaInsertedAfterLoad = w.__loadFired;
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('https://victormaes.com/');
+  await expect(page.locator('#portfolio-ga4')).toHaveCount(1);
+  expect(await page.evaluate(() => (window as any).__gaInsertedAfterLoad)).toBe(true);
+  // The first page view is queued straight away, so a deferred script loses no hit.
+  expect(await pageViews(page)).toEqual(['https://victormaes.com/']);
+});
+
 for (const storageUnavailable of [false, true]) {
   test(`automatic analytics ignores old choices with storage ${storageUnavailable ? 'unavailable' : 'available'}`, async ({ page, baseURL }) => {
     await productionHost(page, baseURL!);
