@@ -6,6 +6,14 @@ import { projectSchema } from "../src/lib/project-schema";
 
 const DIR = "src/content/projects";
 
+it('project bodies contain prose or components, not layout wrappers', () => {
+  for (const file of readdirSync(DIR).filter((file) => file.endsWith('.mdx'))) {
+    const body = readFileSync(join(DIR, file), 'utf8').split(/^---\s*$/m).slice(2).join('---');
+    expect(body, file).not.toContain('<section');
+    expect(body, file).not.toContain('class="hero');
+  }
+});
+
 function loadData(slug: string) {
   const text = readFileSync(join(DIR, `${slug}.mdx`), "utf-8");
   const fm = text.match(/^---\n([\s\S]*?)\n---/);
