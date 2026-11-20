@@ -114,16 +114,18 @@ describe("built site invariants", () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  it("main stylesheet stays small and keeps the daisyUI components the site uses", async () => {
+  it("main stylesheet stays small and ships only the daisyUI hero component", async () => {
     const { gzipSync } = await import("node:zlib");
     const file = readdirSync("dist/_astro").find((f) => /^BaseLayout\..*\.css$/.test(f))!;
     const css = readFileSync(`dist/_astro/${file}`);
-    const GZIP_CEILING = 12_622;
+    // Measured 8,391 B after dropping daisyUI navbar/menu/dropdown/button; ceiling = measured + 512.
+    const GZIP_CEILING = 8_903;
     expect(gzipSync(css).length).toBeLessThanOrEqual(GZIP_CEILING);
     const text = css.toString("utf-8");
-    for (const selector of [".navbar", ".menu", ".dropdown-content", ".dropdown-open", ".btn-ghost", ".btn-circle", ".hero-content"]) {
-      expect(text, selector).toContain(selector);
+    for (const selector of [".btn", ".menu", ".dropdown", ".navbar{", ".navbar-"]) {
+      expect(text, selector).not.toContain(selector);
     }
+    expect(text).toContain(".hero-content");
   });
 });
 

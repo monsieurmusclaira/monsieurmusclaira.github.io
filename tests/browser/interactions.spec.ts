@@ -200,3 +200,17 @@ test("back and forward retain usable navigation and galleries", async ({ page })
     await expect(page.locator('#desktop-links a[href="/"]')).toBeFocused();
   }
 });
+
+test('a keyboard-focused mobile menu link keeps readable text', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/about/');
+  await page.locator('#menu-toggle').click();
+  // WebKit only moves keyboard focus to links with Alt+Tab (Safari's default).
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  const focused = page.locator('#mobile-menu a').first();
+  await expect(focused).toBeFocused();
+  // The menu surface is near-black, so the link text must stay light (or the accent).
+  // Settle the colour transition first; a mid-transition read reports the old colour.
+  const color = await focused.evaluate((el) => { el.getAnimations().forEach((a) => a.finish()); return getComputedStyle(el).color; });
+  expect(['rgb(239, 240, 246)', 'rgb(241, 215, 78)']).toContain(color);
+});

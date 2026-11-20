@@ -20,7 +20,6 @@ class SiteNavigation extends HTMLElement {
     const showHeader = () => { header.style.transform = 'translateY(0)'; };
     const setMenu = (open: boolean) => {
       menu.classList.toggle('hidden', !open);
-      dropdown.classList.toggle('dropdown-open', open);
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       if (open) showHeader();

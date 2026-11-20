@@ -4,7 +4,7 @@
 
 @plugin "daisyui" {
   themes: false;
-  include: navbar, menu, dropdown, button, hero;
+  include: hero;
 }
 @theme {
   --font-sans: var(--font-montserrat), sans-serif;
@@ -70,11 +70,6 @@ html {
   }
 }
 
-@layer components {
-  .btn {
-    font-family: var(--font-montserrat), sans-serif;
-  }
-}
 
 
 /* animation class and keyframes */
