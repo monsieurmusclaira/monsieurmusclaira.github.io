@@ -74,14 +74,7 @@ html {
 
 /* animation class and keyframes */
 
-.drop-in {
-animation: drop-in 1s ease 200ms backwards;
-}
-
-.drop-in-2 {
-animation: drop-in 1200ms ease 500ms backwards;
-}
-
+/* The hero title and credit are LCP candidates, so they are never animated in. */
 .drop-in-3 {
     animation: drop-in 1200ms ease 600ms backwards;
     }
@@ -146,7 +139,7 @@ html:not(.js) [data-aos] {
     transform: none !important;
     transition: none !important;
   }
-  .drop-in, .drop-in-2, .drop-in-3 { animation: none !important; }
+  .drop-in-3 { animation: none !important; }
   .scroll-cue { animation: none !important; }
 
   /* Card and image hover zooms (FilmCard, NextProject). Targeted by

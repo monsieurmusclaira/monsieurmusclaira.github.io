@@ -30,8 +30,8 @@ const slug = Astro.url.pathname.split('/').filter(Boolean).pop();
 
     <div class="relative z-3 w-full pt-32 pb-5 bg-linear-to-t from-neutral via-neutral/80 to-transparent text-white">
         <div class="max-w-[65ch] text-center pt-10 sm:pt-20 px-10 mx-auto">
-            <h1 class="font-serif text-4xl leading-10 font-semibold mb-8 drop-in text-secondary drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]" transition:animate="slide">{title}</h1>
-            {credit && <p class="drop-in-2 font-serif italic text-lg sm:text-xl text-base-100/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] -mt-2 mb-2">{credit}</p>}
+            <h1 class="font-serif text-4xl leading-10 font-semibold mb-8 text-secondary drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]" transition:animate="slide">{title}</h1>
+            {credit && <p class="font-serif italic text-lg sm:text-xl text-base-100/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] -mt-2 mb-2">{credit}</p>}
             <div class="drop-in-3 flex flex-col justify-center items-center gap-2 py-3">
                 <a href={`#${scrollTarget}`} class="group inline-flex flex-col items-center gap-2 rounded-sm px-3 py-2 text-warning transition-colors duration-200 hover:text-secondary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2" aria-label="Scroll to continue">
                 <span class="font-sans text-[10px] leading-[1.75] tracking-[0.25em] uppercase underline drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">Scroll</span>

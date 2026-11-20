@@ -151,3 +151,22 @@ test("film cards alt text describes every featured image", async ({ page }) => {
     if (heroImage === cardImage) expect(alt, slug).toBe(heroAlt);
   }
 });
+
+test.describe('hero title paint', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  for (const path of ['/projects/burn/', '/about/', '/behind-the-scenes/']) {
+    test(`hero title and credit are visible on first paint on ${path}`, async ({ page }) => {
+      // The h1 is the LCP element on these pages: an entrance animation delays LCP.
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      // The credit line under it is wider than a short title and becomes LCP if delayed.
+      const state = await page.locator('h1').first().evaluate((el) => {
+        const read = (node: Element | null) => node && { animation: getComputedStyle(node).animationName, opacity: getComputedStyle(node).opacity };
+        const credit = el.nextElementSibling?.tagName === 'P' ? el.nextElementSibling : null;
+        return { title: read(el), credit: read(credit) };
+      });
+      expect(state.title).toEqual({ animation: 'none', opacity: '1' });
+      if (state.credit) expect(state.credit).toEqual({ animation: 'none', opacity: '1' });
+    });
+  }
+});
