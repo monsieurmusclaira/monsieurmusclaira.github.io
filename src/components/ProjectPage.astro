@@ -20,14 +20,14 @@ interface Props {
 }
 
 const { data, next, prev } = Astro.props;
-const videos = data.videos ?? [];
-const gallery = data.gallery ?? [];
-const credits = data.credits ?? [];
-const festivals = data.festivals ?? [];
-const awards = data.awards ?? [];
-const specs = data.specs ?? [];
-const lists = data.lists ?? [];
-const laurels = data.laurels ?? [];
+const videos = data.videos;
+const gallery = data.gallery;
+const credits = data.credits;
+const festivals = data.festivals;
+const awards = data.awards;
+const specs = data.specs;
+const lists = data.lists;
+const laurels = data.laurels;
 const introItems: IntroFact[] = [
   ...(data.year ? [{ label: "Year", value: data.year }] : []),
   { label: "Format", value: data.format },
@@ -157,7 +157,7 @@ for (const spec of specs) {
   <section class="hero pt-20 pb-4">
     <div class="hero-content flex-col w-full">
       <SectionLabel label="Awards" />
-      <ul class="w-full max-w-4xl mx-auto grid grid-cols-2 gap-y-1 px-6" data-aos="fade-up" data-aos-duration="600">
+      <ul class="w-full max-w-4xl mx-auto px-6" data-aos="fade-up" data-aos-duration="600">
         {awards.map((a) => <AwardItem award={a.award} festival={a.festival} year={a.year} />)}
       </ul>
     </div>
@@ -192,13 +192,11 @@ for (const spec of specs) {
   <a href="/#all-work" class="inline-flex min-h-11 items-center px-4 font-sans text-xs tracking-widest uppercase text-secondary">Back to all work</a>
 </nav>
 
-{prev && (
-  <a href={prev.url} class="block bg-neutral py-6 text-center group focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-secondary" data-aos="fade-up" data-aos-duration="600">
-    <span class="font-sans text-xs tracking-widest uppercase text-base-100/50 group-hover:text-secondary transition-colors duration-300">
-      <span class="inline-block transition-transform duration-300 group-hover:-translate-x-1">&larr;</span> Previous project &middot; <span class="text-base-100/80">{prev.title}</span>
-    </span>
-  </a>
-)}
+<a href={prev.url} class="block bg-neutral py-6 text-center group focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-secondary" data-aos="fade-up" data-aos-duration="600">
+  <span class="font-sans text-xs tracking-widest uppercase text-base-100/50 group-hover:text-secondary transition-colors duration-300">
+    <span class="inline-block transition-transform duration-300 group-hover:-translate-x-1">&larr;</span> Previous project &middot; <span class="text-base-100/80">{prev.title}</span>
+  </span>
+</a>
 <NextProject title={next.title} url={next.url} image={next.image} imageposition={next.position} />
 
 <style is:global>

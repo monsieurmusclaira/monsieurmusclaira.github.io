@@ -16,8 +16,6 @@ export interface Props {
 	description: string;
 	image?: string;
 	imageAlt?: string;
-	canonical?: string;
-	schema?: object;
 	noindex?: boolean;
 	director?: string;
 	genre?: string;
@@ -29,13 +27,13 @@ export interface Props {
 	videos?: ProjectData['videos'];
 }
 
-const { title, description, image, imageAlt, canonical, schema, noindex, director, genre, projectTitle: suppliedProjectTitle, role, schemaType, awards, featuredAward, videos } = Astro.props;
+const { title, description, image, imageAlt, noindex, director, genre, projectTitle: suppliedProjectTitle, role, schemaType, awards, featuredAward, videos } = Astro.props;
 
 // Social-card image alt: describe the actual photo when the page provides it,
 // otherwise fall back to the page title.
 const imageAltText = imageAlt || title;
 
-const canonicalURL = canonical ? new URL(canonical, SITE_URL) : new URL(Astro.url.pathname, SITE_URL);
+const canonicalURL = new URL(Astro.url.pathname, SITE_URL);
 
 // A public image is explicitly registered and checked on disk. Managed image
 // failures propagate through the build instead of silently publishing a bad URL.
@@ -265,9 +263,6 @@ const breadcrumbSchema = pageType === 'home' ? null : {
 };
 
 const schemas = [personSchema, websiteSchema, pageSchema, breadcrumbSchema, filmographySchema].filter(Boolean);
-if (schema) {
-  schemas.push(schema);
-}
 ---
 
 <!-- Global Metadata -->

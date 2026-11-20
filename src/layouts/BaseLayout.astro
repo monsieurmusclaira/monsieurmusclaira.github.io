@@ -10,11 +10,10 @@ import type { ComponentProps } from "astro/types";
 type Metadata = ComponentProps<typeof BaseHead>;
 interface Props extends Partial<Metadata> {
   frontmatter?: Partial<Metadata>;
-  content?: { title?: string; description?: string };
 }
-const { canonical, schema, noindex } = Astro.props;
+const { noindex } = Astro.props;
 // MDX pages set `image` in their YAML frontmatter (mirrors meta.heroImage) — used for social cards.
-// Project pages also set director/genre/year for Movie schema enrichment.
+// Project pages also pass director, genre, title, role, awards and videos for the project schema.
 const image = Astro.props.image || Astro.props.frontmatter?.image;
 const imageAlt = Astro.props.imageAlt || Astro.props.frontmatter?.imageAlt;
 const director = Astro.props.frontmatter?.director;
@@ -25,15 +24,15 @@ const schemaType = Astro.props.frontmatter?.schemaType;
 const awards = Astro.props.frontmatter?.awards;
 const featuredAward = Astro.props.frontmatter?.featuredAward;
 const videos = Astro.props.frontmatter?.videos;
-const title = Astro.props.title || Astro.props.frontmatter?.title || Astro.props.content?.title || SITE_TITLE;
-const description = Astro.props.description || Astro.props.frontmatter?.description || Astro.props.content?.description || SITE_DESCRIPTION;
+const title = Astro.props.title || Astro.props.frontmatter?.title || SITE_TITLE;
+const description = Astro.props.description || Astro.props.frontmatter?.description || SITE_DESCRIPTION;
 ---
 <!DOCTYPE html>
 <html lang="en" data-theme="mytheme">
  
   <head>
     <script is:inline>document.documentElement.classList.add('js');</script>
-    <BaseHead title={title} description={description} image={image} imageAlt={imageAlt} canonical={canonical} schema={schema} noindex={noindex} director={director} genre={genre} projectTitle={projectTitle} role={role} schemaType={schemaType} awards={awards} featuredAward={featuredAward} videos={videos} />
+    <BaseHead title={title} description={description} image={image} imageAlt={imageAlt} noindex={noindex} director={director} genre={genre} projectTitle={projectTitle} role={role} schemaType={schemaType} awards={awards} featuredAward={featuredAward} videos={videos} />
     <ClientRouter />
   </head>
 

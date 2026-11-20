@@ -30,7 +30,7 @@ src/
   pages/         Routes (index, about, behind-the-scenes, 404, projects/[slug])
   styles/        Global CSS
   utils/         Image helpers
-scripts/         Build tooling (unused-asset pruning, migration)
+scripts/         Build tooling (unused-asset pruning) and measurement scripts
 tests/           Vitest suite and browser/ Playwright checks
 public/          Static files served as-is (includes CNAME)
 ```
@@ -118,7 +118,7 @@ Use `PORTFOLIO_MEASURE_URL` to select the local preview. The script records thre
 
 ## Deployment
 
-Pull requests to `master` run the read-only `verify.yml` workflow: clean install, type checking, production build, Vitest, and desktop/mobile Chromium checks. Weekly Dependabot proposals cover npm patch updates and require manual review.
+Pull requests to `master` run the read-only `verify.yml` workflow: clean install, type checking, production build, Vitest, and desktop/mobile Chromium checks. Weekly Dependabot proposals cover grouped npm minor/patch updates and GitHub Actions; majors are ignored and upgraded deliberately. All proposals require manual review.
 
 Updates to `master` or a manual deployment run invoke the same verification workflow with Chromium, Firefox, and WebKit. Only successful verification uploads the Pages artifact; the separate deployment job receives Pages write permissions. Deployments are serialized. Remote publication is owner-only. The custom domain is set in `public/CNAME`.
 

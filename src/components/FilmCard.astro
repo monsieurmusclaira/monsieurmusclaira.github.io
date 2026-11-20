@@ -11,16 +11,14 @@ interface Props {
   role?: string;
   badge1?: string;
   badge2?: string;
-  target?: '_self' | '_blank';
   loading?: 'eager' | 'lazy';
 }
-const { title, img, alt, imageposition, desc, role, url, badge1, badge2, target = '_self', loading = 'lazy' } = Astro.props;
+const { title, img, alt, imageposition, desc, role, url, badge1, badge2, loading = 'lazy' } = Astro.props;
 const slug = url?.split('/').filter(Boolean).pop();
 ---
-<a href={url} target={target}
+<a href={url}
   class="featured-film block h-[70dvh] min-h-[420px] sm:h-dvh w-full relative group focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-secondary"
-  data-aos="fade-up" data-aos-duration="800"
-  style="pointer-events: auto;">
+  data-aos="fade-up" data-aos-duration="800">
 
   <div class="z-0 h-full w-full absolute top-0 overflow-hidden" transition:name={`hero-${slug}`}>
     <Image
