@@ -73,7 +73,8 @@ const featuredFilms = films.slice(0, FEATURED_COUNT);
 <style>
   .work-filters:not([hidden]) { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
   .work-filter-field { flex: 1 1 180px; min-width: 0; font-family: var(--font-montserrat), sans-serif; font-size: 12px; color: #eff0f6; }
-  .work-filters select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 12px; border: 1px solid #a1a3aa; border-radius: 2px; background: #11131d; color: #eff0f6; font-size: 14px; }
+  /* appearance: none so Safari honours min-height (native selects render 23px tall). */
+  .work-filters select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 36px 8px 12px; border: 1px solid #a1a3aa; border-radius: 2px; background: #11131d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23eff0f6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center; color: #eff0f6; font-size: 14px; -webkit-appearance: none; appearance: none; }
   .work-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #a1a3aa; border-radius: 2px; color: #eff0f6; font-family: var(--font-montserrat), sans-serif; font-size: 12px; cursor: pointer; }
   .work-reset:hover { border-color: #f1d74e; color: #f1d74e; }
 </style>
