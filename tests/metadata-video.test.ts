@@ -1,9 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { parse } from 'yaml';
 import { videoSchema, videoDetails } from '../src/lib/videos';
 import { publicSocialImage } from '../src/lib/social-images';
 import { SITE_NAME, SITE_URL, CONTACT_EMAIL, SOCIAL_LINKS } from '../src/config';
+
+// SHA-256 of retired account names that must never appear on a page.
+// Stored as hashes so the names themselves stay out of the repository.
+const RETIRED_NAME_HASHES = new Set([
+  '22a0fa1685cd9cd398500798343160bf71acf3fa3eb19adc19e317f97f4d978d',
+  'a282a53041ac455137c859fba3ce24a7408885c2d28518c7e463c15233bec6dd',
+]);
+function retiredNamesIn(text: string): string[] {
+  const words = new Set(text.toLowerCase().split(/[^a-z0-9]+/));
+  return [...words].filter((w) => RETIRED_NAME_HASHES.has(createHash('sha256').update(w).digest('hex')));
+}
 
 function entities(path: string): any[] {
   const html = readFileSync(path, 'utf8');
@@ -43,7 +55,7 @@ describe('project credits and video metadata', () => {
     for (const route of ['dist/index.html', 'dist/about/index.html', 'dist/behind-the-scenes/index.html']) {
       const page = readFileSync(route, 'utf8');
       expect(page).toContain(`mailto:${CONTACT_EMAIL}`);
-      expect(page.toLowerCase()).not.toMatch(/the owner/);
+      expect(retiredNamesIn(page)).toEqual([]);
       expect(entities(route).find((e) => e['@type'] === 'Person').sameAs).toEqual(Object.values(SOCIAL_LINKS));
     }
   });
