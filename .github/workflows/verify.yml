@@ -2,7 +2,7 @@ name: Verify portfolio
 
 on:
   pull_request:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
     inputs:
       release:
