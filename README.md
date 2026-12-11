@@ -120,7 +120,7 @@ Use `PORTFOLIO_MEASURE_URL` to select the local preview. The script records thre
 
 Pull requests to `main` run the read-only `verify.yml` workflow: clean install, type checking, production build, Vitest, and desktop/mobile Chromium checks. Weekly Dependabot proposals cover grouped npm minor/patch updates and GitHub Actions; majors are ignored and upgraded deliberately. All proposals require manual review.
 
-Updates to `main` or a manual deployment run invoke the same verification workflow with Chromium, Firefox, and WebKit. Only successful verification uploads the Pages artifact; the separate deployment job receives Pages write permissions. Deployments are serialized. Remote publication is owner-only. The custom domain is set in `public/CNAME`.
+Updates to `main` or a manual deployment run invoke the same verification workflow with Chromium, Firefox, and WebKit. Only successful verification uploads the Pages artifact; the separate deployment job receives Pages write permissions. Deployments are serialized. The custom domain is set in `public/CNAME`.
 
 ## Roadmap
 

@@ -3,7 +3,7 @@ import { projectSchema } from "../src/lib/project-schema";
 
 const valid = {
   title: "Burn",
-  seoTitle: "Burn — Fiction Short Film | Cinematography by the owner",
+  seoTitle: "Burn — Fiction Short Film | Cinematography by Victor Maes",
   description: "A fiction film.",
   director: "Cato Catteeuw",
   genre: "Fiction",
@@ -40,7 +40,7 @@ describe("projectSchema", () => {
     expect(projectSchema.safeParse({ ...valid, year }).success).toBe(false);
   });
   it("allows an unknown year and intentionally blank group labels", () => {
-    const parsed = projectSchema.parse({ ...valid, year: undefined, card: { ...valid.card, badge2: "" }, credits: [{ function: "", name: "the owner" }], specs: [{ label: "", value: "Digital" }] });
+    const parsed = projectSchema.parse({ ...valid, year: undefined, card: { ...valid.card, badge2: "" }, credits: [{ function: "", name: "Victor Maes" }], specs: [{ label: "", value: "Digital" }] });
     expect(parsed.year).toBeUndefined();
   });
   it.each([
