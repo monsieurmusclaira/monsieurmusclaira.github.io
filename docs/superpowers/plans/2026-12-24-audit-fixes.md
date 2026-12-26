@@ -185,7 +185,7 @@ If a check fails:
 ## Progress
 
 - [x] Task 0: Branch
-- [ ] Task 1: Line endings and agent instructions
+- [x] Task 1: Line endings and agent instructions
 - [ ] Task 2: Dependencies
 - [ ] Task 3: Windows build and tests
 - [ ] Task 4: Sharp stills on phones
