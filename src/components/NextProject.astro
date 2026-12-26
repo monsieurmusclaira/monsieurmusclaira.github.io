@@ -5,6 +5,7 @@ import { coverSizes, coverWidths } from '../lib/gallery-layout';
 interface Props { title: string; url: string; image: string; imageposition?: string; }
 const { title, url, image, imageposition } = Astro.props;
 const resolved = await resolveImage(image);
+const slug = url.split('/').filter(Boolean).pop();
 ---
 <a
   href={url}
@@ -12,15 +13,17 @@ const resolved = await resolveImage(image);
   data-aos="fade-up"
   data-aos-duration="600"
 >
+  <div class="absolute inset-0 overflow-hidden" transition:name={`hero-${slug}`}>
   <Image
     src={resolved}
     alt=""
-    class="absolute inset-0 w-full h-full object-cover transition-transform duration-1400 ease-out group-hover:scale-105"
+    class="w-full h-full object-cover transition-transform duration-1400 ease-out group-hover:scale-105"
     style={`object-position: ${imageposition || '50% 50%'}`}
     widths={coverWidths}
     sizes={coverSizes(resolved, 60)}
     loading="lazy"
   />
+  </div>
   <div class="absolute inset-0 bg-neutral/55 group-hover:bg-neutral/40 transition-colors duration-500"></div>
   <div class="relative z-10 flex flex-col items-center justify-center text-center px-6 py-20">
     <span class="font-sans text-[10px] tracking-[0.25em] uppercase text-base-100/60 mb-3">

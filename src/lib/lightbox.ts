@@ -25,11 +25,25 @@ function showImage(next: number) {
   image.width = Number(item.dataset.lightboxWidth);
   image.height = Number(item.dataset.lightboxHeight);
   image.src = item.href;
+  preloadNeighbours();
   caption.textContent = item.dataset.lightboxCaption ?? '';
   caption.hidden = !caption.textContent;
   position.textContent = `${index + 1} of ${items.length}`;
   dialog.setAttribute('aria-label', `Image: ${image.alt}`);
   for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-previous], [data-gallery-next]')) button.disabled = items.length < 2;
+}
+
+// Fetch the photos either side of the open one, so Next/Previous are instant.
+const preloaded = new Set<string>();
+function preloadNeighbours() {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData || items.length < 2) return;
+  for (const offset of [1, -1]) {
+    const { href } = items[(index + offset + items.length) % items.length];
+    if (preloaded.has(href)) continue;
+    preloaded.add(href);
+    new Image().src = href;
+  }
 }
 
 document.addEventListener("click", (event) => {

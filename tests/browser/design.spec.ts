@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, navigate } from './fixtures';
 
 test('full-bleed stills are sharp on a 2x phone', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
@@ -181,4 +181,25 @@ test.describe('behind the scenes photos', () => {
       await expect(page.locator('.polaroid img').first()).toBeVisible();
     });
   });
+});
+
+test('opening a still fetches its neighbours', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+  await page.goto('/projects/burn/');
+  const stills = page.locator('a[data-lightbox-id]');
+  const next = await stills.nth(1).evaluate((link) => (link as HTMLAnchorElement).href);
+  expect(requested).not.toContain(next);
+  await stills.first().click();
+  await expect.poll(() => requested.includes(next)).toBe(true);
+});
+
+test('the next project still morphs into its hero', async ({ page }) => {
+  await page.goto('/projects/burn/');
+  const next = page.locator('a[href="/projects/moonlight-woman/"]').last();
+  const name = () => page.locator('main div').evaluateAll((els) => els.map((el) => getComputedStyle(el).viewTransitionName).filter((value) => value === 'hero-moonlight-woman').length);
+  expect(await name()).toBe(1);
+  await navigate(page, () => next.click());
+  await expect(page).toHaveURL(/moonlight-woman/);
+  expect(await name()).toBe(1);
 });
