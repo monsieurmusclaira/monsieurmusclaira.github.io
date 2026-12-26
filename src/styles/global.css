@@ -2,32 +2,23 @@
 @import "tailwindcss";
 
 
-@plugin "daisyui" {
-  themes: false;
-  include: hero;
-}
 @theme {
   --font-sans: var(--font-montserrat), sans-serif;
   --font-serif: var(--font-eb-garamond), serif;
-  --font-hand: var(--font-caveat), cursive;
+  --color-neutral: #11131d;
+  --color-base-100: #eff0f6;
+  --color-base-200: #e3e5ee;
+  --color-secondary: #f1d74e;
+  --color-warning: #f1d74e;
   /* 7.3:1 on the neutral page surface; use for small supporting labels. */
   --color-muted: #a1a3aa;
 }
 
-@plugin "daisyui/theme" {
-  name: "mytheme";
-  default: true;
-  color-scheme: dark;
-  --color-secondary: #F1D74E;
-  --color-neutral: #11131d;
-  --color-base-100: #eff0f6;
-  --color-base-200: #e3e5ee;
-  --color-base-300: #d2d4e0;
-  --color-base-content: #11131d;
-  --color-warning: #F1D74E;
-  --color-secondary-content: #11131d;
-  --color-neutral-content: #eff0f6;
-  --color-warning-content: #11131d;
+/* Centred full-width band and its content box. */
+@layer components {
+  .hero { display: grid; width: 100%; place-items: center; }
+  .hero > * { grid-area: 1 / 1; }
+  .hero-content { display: flex; align-items: center; justify-content: center; gap: 1rem; max-width: 80rem; padding: 1rem; isolation: isolate; }
 }
 
 /*

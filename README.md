@@ -7,7 +7,7 @@ Live at [victormaes.com](https://victormaes.com).
 ## Stack
 
 - **Astro 7** for static site generation, content collections, and view transitions
-- **Tailwind CSS 4** and **DaisyUI 5** for styling
+- **Tailwind CSS 4** for styling
 - **MDX** for authoring project pages as content
 - **Sharp** for build-time image optimization
 - **Native CSS and Astro view transitions** for scroll and page animations
