@@ -43,6 +43,8 @@ test('the lightbox moves between images with a real touch swipe', async ({ brows
   const dialog = page.locator('dialog[open]');
   const position = dialog.locator('[data-gallery-position]');
   await expect(position).toHaveText(`1 of ${count}`);
+  // The photo has no size until it loads; a touch before that lands beside it.
+  await expect.poll(() => dialog.locator('[data-gallery-image]').evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)).toBe(true);
   const box = (await dialog.locator('[data-gallery-image]').boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;

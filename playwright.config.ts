@@ -15,7 +15,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     reducedMotion: "reduce",
-    trace: "retain-on-failure",
+    // Tracing the 1,900-request route check stalls for minutes on Windows.
+    trace: process.env.CI ? "retain-on-failure" : "off",
     screenshot: "only-on-failure",
   },
   projects: browsers.flatMap((browserName) => [

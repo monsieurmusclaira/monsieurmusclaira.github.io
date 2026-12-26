@@ -137,14 +137,16 @@ describe("typed analytics environment (astro:env)", () => {
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const outDir = mkdtempSync(join(tmpdir(), "portfolio-env-"));
-    // Minimal env: Vitest leaks PROD/DEV/MODE variables that would change the build.
-    const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "production" };
+    // Vitest leaks PROD/DEV/MODE variables that would change the build. Drop those
+    // and keep the rest: Windows cannot start Node without SystemRoot, TEMP, etc.
+    const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "production" };
+    for (const name of ["PROD", "DEV", "MODE", "SSR", "BASE_URL", "TEST", "VITEST", "PORTFOLIO_ANALYTICS_DISABLED"]) delete env[name];
     if (value !== undefined) env.PORTFOLIO_ANALYTICS_DISABLED = value;
     try {
       // Async so Vitest's timeout can fire; generous buffer so a cold image cache's verbose log cannot ENOBUFS.
-      await promisify(execFile)("npx", ["astro", "build", "--outDir", outDir], { env, maxBuffer: 64 * 1024 * 1024 });
+      await promisify(execFile)(process.execPath, ["node_modules/astro/bin/astro.mjs", "build", "--outDir", outDir], { env, maxBuffer: 64 * 1024 * 1024 });
     } catch (error: any) {
-      throw new Error(`astro build failed: ${String(error.stderr ?? error.message).slice(-1500)}${String(error.stdout ?? "").slice(-1500)}`);
+      throw new Error(`astro build failed: ${error.stderr ?? error.message}${error.stdout ?? ""}`);
     }
     const page = readFileSync(join(outDir, "index.html"), "utf-8");
     return page;

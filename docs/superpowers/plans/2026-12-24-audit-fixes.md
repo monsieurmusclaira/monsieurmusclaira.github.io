@@ -187,7 +187,7 @@ If a check fails:
 - [x] Task 0: Branch
 - [x] Task 1: Line endings and agent instructions
 - [x] Task 2: Dependencies
-- [ ] Task 3: Windows build and tests
+- [x] Task 3: Windows build and tests
 - [ ] Task 4: Sharp stills on phones
 - [ ] Task 5: Readable labels over bright stills
 - [ ] Task 6: Alignment fixes

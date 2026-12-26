@@ -72,8 +72,13 @@ test('local production previews make no analytics calls even with a saved opt-in
 async function productionHost(page: import('@playwright/test').Page, baseURL: string) {
   await page.route('https://victormaes.com/**', async (route) => {
     const request = new URL(route.request().url());
-    const response = await route.fetch({ url: `${baseURL}${request.pathname}${request.search}`, headers: { ...route.request().headers(), host: new URL(baseURL).host } });
-    await route.fulfill({ response });
+    try {
+      const response = await route.fetch({ url: `${baseURL}${request.pathname}${request.search}`, headers: { ...route.request().headers(), host: new URL(baseURL).host } });
+      await route.fulfill({ response });
+    } catch (error) {
+      // A page change or the end of the test cancels image requests still in flight.
+      if (!/disposed|closed|Test ended/.test(String(error))) throw error;
+    }
   });
   await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.__mockGaLoaded = true;' }));
 }

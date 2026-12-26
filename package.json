@@ -11,7 +11,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "clean": "node scripts/clean-dist.mjs",
-    "build": "npm run clean && astro build && node scripts/prune-unused-assets.mjs",
+    "build": "npm run clean && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",

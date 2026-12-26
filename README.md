@@ -30,7 +30,7 @@ src/
   pages/         Routes (index, about, behind-the-scenes, 404, projects/[slug])
   styles/        Global CSS
   utils/         Image helpers
-scripts/         Build tooling (unused-asset pruning) and measurement scripts
+scripts/         Image manifest, build cleanup and measurement scripts
 tests/           Vitest suite and browser/ Playwright checks
 public/          Static files served as-is (includes CNAME)
 ```
@@ -43,7 +43,7 @@ Development and CI use Node 24.22.2 (LTS), pinned in `.nvmrc`; `engines` require
 nvm use          # select the pinned runtime (when using nvm)
 npm ci           # install the locked dependencies
 npm run dev      # start the local dev server
-npm run build    # build to dist/ and prune unused assets
+npm run build    # build to dist/
 npm run preview  # preview the production build locally
 npm run check    # check Astro and TypeScript contracts
 npm run test     # clean-build the site, then run the complete Vitest suite
@@ -53,7 +53,7 @@ npx --no-install playwright install firefox webkit
 npm run test:browser:all                     # all three browser engines
 ```
 
-Browser checks require a current production build. They start their own foreground preview at `127.0.0.1:4322`, leaving a preview on port 4321 available; set `PORTFOLIO_TEST_PORT` to use another free port. External requests are blocked during tests, including analytics and video providers. Failures retain screenshots and traces in `test-results/` and an HTML report in `playwright-report/`; both directories are ignored by Git. WebKit automation supplements physical-device testing.
+Browser checks require a current production build. They start their own foreground preview at `127.0.0.1:4322`, leaving a preview on port 4321 available; set `PORTFOLIO_TEST_PORT` to use another free port. External requests are blocked during tests, including analytics and video providers. Failures retain screenshots (and, in CI, traces) in `test-results/` and an HTML report in `playwright-report/`; both directories are ignored by Git. WebKit automation supplements physical-device testing.
 
 ## Content
 
@@ -65,7 +65,7 @@ Required text must be nonempty. Card order must be a unique positive integer. Kn
 
 The Astro integration generates `.astro/image-manifest.ts` from literal `/img/...` paths in source files and project frontmatter. Keep component image paths literal; missing referenced files fail with their path. The generated file is ignored by Git and recreated by development, checking, and builds. Images load through a memoized lazy lookup, and BTS metadata follows the visible board rather than every source folder.
 
-Gallery thumbnails use sizes matched to grid, wide, full, and Polaroid layouts. Each page shares one native dialog, with Previous/Next, arrow keys, a position counter, captions, and focus restoration. The full-size image loads when opened; with JavaScript disabled, the thumbnail links directly to that image. Asset pruning remains part of production builds, with checks covering thumbnails, full-size links, posters, metadata images, and CSS fonts.
+Gallery thumbnails use sizes matched to grid, wide, full, and Polaroid layouts. Each page shares one native dialog, with Previous/Next, arrow keys, a position counter, captions, and focus restoration. The full-size image loads when opened; with JavaScript disabled, the thumbnail links directly to that image. Production builds emit only referenced images. Checks cover thumbnails, full-size links, posters, metadata images, and CSS fonts, and fail if an unreferenced image ships.
 
 Project pages show the first six stills in their existing editorial order. Native `<details>` reveals the remaining photos, including without JavaScript; the shared dialog can navigate the complete sequence. Featured recognition and its photograph appear before trailers and galleries, with the photograph always visible. Project introductions use a Synopsis heading and contain no contact buttons. The closing section has one Discuss a project link; the About contact section uses `CONTACT_EMAIL` in `src/config.ts`.
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 
 const home = "dist/index.html";
 
@@ -62,19 +62,31 @@ describe("built-site asset integrity", () => {
       for (const match of css.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
         const raw = decode(match[1]);
         if (/^(?:https?:|data:|#)/.test(raw)) continue;
-        const path = raw.startsWith('/') ? join('dist', raw.slice(1)) : join(file.slice(0, file.lastIndexOf('/')), raw);
+        const path = raw.startsWith('/') ? join('dist', raw.slice(1)) : join(dirname(file), raw);
         if (!existsSync(path.split(/[?#]/)[0])) missing.push(`${file} -> ${raw}`);
       }
     }
     expect(missing).toEqual([]);
   });
+  it('ships every generated image exactly because something references it', () => {
+    const files = walk('dist');
+    const text = files
+      .filter((file) => ['.html', '.css', '.js', '.xml'].includes(extname(file)))
+      .map((file) => decode(readFileSync(file, 'utf8')))
+      .join('');
+    const images = files.filter((file) => dirname(file).endsWith('_astro') && ['.webp', '.avif', '.jpeg', '.jpg', '.png', '.svg'].includes(extname(file)));
+    // Zero images means the build is broken, not clean.
+    expect(images.length).toBeGreaterThan(1000);
+    expect(images.filter((file) => !text.includes(basename(file)))).toEqual([]);
+  });
+
   it('ships no single image variant over 700 KB except the explicit allowlist', () => {
     const ALLOWED_LARGE: string[] = []; // basenames explicitly allowed to exceed the ceiling
     const CEILING = 716800;
     const tooLarge = walk('dist/_astro')
       .filter((file) => /\.(webp|avif|jpe?g|png)$/i.test(file))
       .map((file) => ({ file, size: statSync(file).size }))
-      .filter(({ file, size }) => size > CEILING && !ALLOWED_LARGE.includes(file.split('/').pop()!));
+      .filter(({ file, size }) => size > CEILING && !ALLOWED_LARGE.includes(basename(file)));
     expect(tooLarge, `image variants over ${CEILING} bytes (add to ALLOWED_LARGE only if intentional)`).toEqual([]);
   });
 });
