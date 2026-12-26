@@ -95,3 +95,27 @@ test('filmography rows share one right edge and keep titles on one line', async 
   expect(new Set(rows.map((row) => row.right)).size).toBe(1);
   expect(rows.every((row) => row.titleHeight < 40 && row.sameLine)).toBe(true);
 });
+
+test.describe('scroll reveal', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('never leaves content hidden, and keeps the notes tilted', async ({ page }) => {
+    for (const path of ['/', '/projects/burn/', '/behind-the-scenes/']) {
+      await page.goto(path);
+      const hidden = await page.evaluate(async () => {
+        const found: string[] = [];
+        for (let y = 0; y <= document.documentElement.scrollHeight; y += 300) {
+          scrollTo(0, y);
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          for (const el of document.querySelectorAll('[data-aos]')) {
+            const box = el.getBoundingClientRect();
+            if (box.width && box.bottom > 0 && box.top < innerHeight - 320 && Number(getComputedStyle(el).opacity) < 0.99) found.push(`${y}: ${el.className}`);
+          }
+        }
+        return found;
+      });
+      expect(hidden, path).toEqual([]);
+    }
+    expect(await page.locator('.scrapbook-note').first().evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+  });
+});

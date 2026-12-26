@@ -192,7 +192,7 @@ If a check fails:
 - [x] Task 5: Readable labels over bright stills
 - [x] Task 6: Alignment fixes
 - [x] Task 7: Filmography rows
-- [ ] Task 8: Scroll reveal in CSS
+- [x] Task 8: Scroll reveal in CSS
 - [ ] Task 9: Behind the Scenes on phones
 - [ ] Task 10: Photo viewer and next-project transition
 - [ ] Task 11: Structured data

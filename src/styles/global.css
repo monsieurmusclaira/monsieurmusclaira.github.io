@@ -128,22 +128,25 @@ to {
   }
 }
 
-/* No JavaScript: AOS never runs, so its opacity:0 gate must not apply. The .js
-   class is added to <html> by an inline script in the head. */
-html:not(.js) [data-aos] {
-  opacity: 1 !important;
-  transform: none !important;
+/* Scroll reveal, in CSS only. Elements are visible by default; browsers with
+   scroll-driven animations fade them up over the first 240px they travel into
+   view. It animates `translate`, not `transform`, so an element's own rotation
+   survives (the behind-the-scenes notes are tilted). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-aos] {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: cover 0px cover 240px;
+    }
+  }
 }
 
-/* Reduced motion: AOS hides [data-aos] elements (opacity:0) and fades them in
-   on scroll. If the user prefers reduced motion the fade is suppressed, which
-   would leave content permanently invisible. Force everything visible. */
+@keyframes reveal {
+  from { opacity: 0; translate: 0 60px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-aos] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
   .drop-in-3 { animation: none !important; }
   .scroll-cue { animation: none !important; }
 
