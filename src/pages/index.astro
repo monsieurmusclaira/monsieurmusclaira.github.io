@@ -52,11 +52,13 @@ const featuredFilms = films.slice(0, FEATURED_COUNT);
       <ul id="work-list" class="divide-y divide-base-100/10">
         {films.map((f) => (
           <li data-work-item data-format={f.format} data-role={f.role}>
-            <a href={`/projects/${f.slug}/`} class="group flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4 py-4 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-secondary">
+            <a href={`/projects/${f.slug}/`} class="group grid gap-x-6 gap-y-0.5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-secondary">
               <span class="text-xl text-warning group-hover:text-secondary transition-colors duration-300">{f.title}</span>
-              <span class="font-sans text-xs tracking-[0.14em] uppercase text-secondary/80">{f.role}</span>
-              <span class="text-sm italic text-muted">{f.desc && <>{f.desc}<br /></>}Directed by {f.director}</span>
-              <span class="sm:ml-auto font-sans text-xs tracking-widest uppercase text-base-100/60 group-hover:text-base-100/70 transition-colors duration-300">
+              <span class="flex flex-col gap-x-4 gap-y-0.5 sm:row-start-2 sm:flex-row sm:flex-wrap sm:items-baseline">
+                <span class="font-sans text-xs tracking-[0.14em] uppercase text-secondary/80">{f.role}</span>
+                <span class="text-sm italic text-muted">{[f.desc, `Directed by ${f.director}`].filter(Boolean).join(' · ')}</span>
+              </span>
+              <span class="font-sans text-xs tracking-widest uppercase text-base-100/60 sm:col-start-2 sm:row-start-1 sm:text-right">
                 {[f.badge1, f.year, f.badge2].filter(Boolean).join(' · ')}
               </span>
             </a>

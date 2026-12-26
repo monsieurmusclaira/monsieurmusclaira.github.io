@@ -84,3 +84,14 @@ test('jumping to the filmography draws no focus line across the page', async ({ 
   await expect(page.locator('#all-work')).toBeFocused();
   expect(await page.locator('#all-work').evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 });
+
+test('filmography rows share one right edge and keep titles on one line', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 640, 'Phones stack each row.');
+  await page.goto('/');
+  const rows = await page.locator('#work-list a').evaluateAll((links) => links.map((link) => {
+    const [title, , meta] = [...link.children].map((el) => el.getBoundingClientRect());
+    return { right: Math.round(meta.right), titleHeight: title.height, sameLine: Math.abs(title.bottom - meta.bottom) < 12 };
+  }));
+  expect(new Set(rows.map((row) => row.right)).size).toBe(1);
+  expect(rows.every((row) => row.titleHeight < 40 && row.sameLine)).toBe(true);
+});
