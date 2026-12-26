@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { resolveImage } from '../utils/images';
+import { coverSizes, coverWidths } from '../lib/gallery-layout';
 interface Props {
   title: string;
   heroImage: string;
@@ -11,16 +12,17 @@ interface Props {
 }
 const { title, heroImage, imageposition, alt, credit, scrollTarget = 'main' } = Astro.props;
 const slug = Astro.url.pathname.split('/').filter(Boolean).pop();
+const image = await resolveImage(heroImage);
 ---
 <div class="min-h-dvh w-full relative flex flex-col justify-end">
     <div class="z-0 absolute inset-0" transition:name={`hero-${slug}`}>
         <Image
-        src={await resolveImage(heroImage)}
+        src={image}
         alt={alt}
         class="w-full h-full object-cover"
         style={`object-position: ${imageposition || '50% 50%'}`}
-        widths={[768, 1080, 1440, 2560]}
-        sizes="100vw"
+        widths={coverWidths}
+        sizes={coverSizes(image, 100)}
         loading="eager"
         fetchpriority="high"
         />

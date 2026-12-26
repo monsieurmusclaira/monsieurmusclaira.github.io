@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { resolveImage } from '../utils/images';
+import { coverSizes, coverWidths } from '../lib/gallery-layout';
 interface Props { title: string; url: string; image: string; imageposition?: string; }
 const { title, url, image, imageposition } = Astro.props;
 const resolved = await resolveImage(image);
@@ -16,8 +17,8 @@ const resolved = await resolveImage(image);
     alt=""
     class="absolute inset-0 w-full h-full object-cover transition-transform duration-1400 ease-out group-hover:scale-105"
     style={`object-position: ${imageposition || '50% 50%'}`}
-    widths={[768, 1080, 1440, 2560]}
-    sizes="100vw"
+    widths={coverWidths}
+    sizes={coverSizes(resolved, 60)}
     loading="lazy"
   />
   <div class="absolute inset-0 bg-neutral/55 group-hover:bg-neutral/40 transition-colors duration-500"></div>

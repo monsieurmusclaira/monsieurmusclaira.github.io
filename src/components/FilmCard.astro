@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { resolveImage } from '../utils/images';
+import { coverSizes, coverWidths } from '../lib/gallery-layout';
 interface Props {
   title: string;
   img: string;
@@ -15,6 +16,7 @@ interface Props {
 }
 const { title, img, alt, imageposition, desc, role, url, badge1, badge2, loading = 'lazy' } = Astro.props;
 const slug = url?.split('/').filter(Boolean).pop();
+const image = await resolveImage(img);
 ---
 <a href={url}
   class="featured-film block h-[70dvh] min-h-[420px] sm:h-dvh w-full relative group focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-secondary"
@@ -22,12 +24,12 @@ const slug = url?.split('/').filter(Boolean).pop();
 
   <div class="z-0 h-full w-full absolute top-0 overflow-hidden" transition:name={`hero-${slug}`}>
     <Image
-      src={await resolveImage(img)}
+      src={image}
       alt={alt ?? ''}
       class="w-full h-full object-cover transition-transform duration-1400 ease-out group-hover:scale-105"
       style={`object-position: ${imageposition || '50% 50%'}`}
-      widths={[768, 1080, 1440, 2560]}
-      sizes="100vw"
+      widths={coverWidths}
+      sizes={coverSizes(image, 100, 70)}
       loading={loading}
       fetchpriority={loading === 'eager' ? 'high' : 'auto'}
     />
