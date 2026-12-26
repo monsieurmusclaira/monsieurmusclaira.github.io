@@ -189,7 +189,7 @@ If a check fails:
 - [x] Task 2: Dependencies
 - [x] Task 3: Windows build and tests
 - [x] Task 4: Sharp stills on phones
-- [ ] Task 5: Readable labels over bright stills
+- [x] Task 5: Readable labels over bright stills
 - [ ] Task 6: Alignment fixes
 - [ ] Task 7: Filmography rows
 - [ ] Task 8: Scroll reveal in CSS

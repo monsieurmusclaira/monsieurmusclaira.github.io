@@ -21,3 +21,50 @@ test('full-bleed stills are sharp on a 2x phone', async ({ browser, baseURL }) =
     }
   } finally { await context.close(); }
 });
+
+test('small film card labels keep 4.5:1 contrast over every still', async ({ page }) => {
+  await page.goto('/');
+  for (const card of await page.locator('.featured-film').all()) {
+    await card.scrollIntoViewIfNeeded();
+    await card.locator('img').evaluate((img) => (img as HTMLImageElement).decode());
+    for (const label of [card.locator('p').first(), card.locator('p').last()]) {
+      await label.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const box = await label.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const { x, y, width, height } = range.getBoundingClientRect();
+        return { x, y, width, height };
+      });
+      const colour = await label.evaluate((el) => getComputedStyle(el).color);
+      // Photograph the still behind the label with the text itself hidden.
+      await label.evaluate((el) => { (el as HTMLElement).style.visibility = 'hidden'; });
+      const shot = (await page.screenshot({ clip: box })).toString('base64');
+      await label.evaluate((el) => { (el as HTMLElement).style.visibility = ''; });
+      const contrast = await page.evaluate(async ({ shot, colour }) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${shot}`;
+        await img.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+        const context = canvas.getContext('2d', { willReadFrequently: true })!;
+        const read = () => context.getImageData(0, 0, img.width, img.height).data;
+        const luminance = (data: Uint8ClampedArray, i: number) => [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
+          const value = data[i + channel] / 255;
+          return sum + weight * (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+        }, 0);
+        context.drawImage(img, 0, 0);
+        const behind = read();
+        context.fillStyle = colour;
+        context.fillRect(0, 0, img.width, img.height);
+        const text = read();
+        const ratios: number[] = [];
+        for (let i = 0; i < behind.length; i += 4) {
+          const [low, high] = [luminance(behind, i), luminance(text, i)].sort((a, b) => a - b);
+          ratios.push((high + 0.05) / (low + 0.05));
+        }
+        // Ignore the brightest 5% of film grain.
+        return ratios.sort((a, b) => a - b)[Math.floor(ratios.length * 0.05)];
+      }, { shot, colour });
+      expect(contrast, `${await card.getAttribute('href')}: ${await label.textContent()}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
