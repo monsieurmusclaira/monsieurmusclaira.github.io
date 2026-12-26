@@ -197,7 +197,7 @@ If a check fails:
 - [x] Task 10: Photo viewer and next-project transition
 - [x] Task 11: Structured data
 - [x] Task 12: Remove daisyUI and dead code
-- [ ] Task 13: Describe the Behind the Scenes photos
+- [x] Task 13: Describe the Behind the Scenes photos
 - [ ] Task 14: Final check
 
 ## Task 0: Branch

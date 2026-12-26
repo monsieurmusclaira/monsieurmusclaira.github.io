@@ -57,4 +57,9 @@ describe("project frontmatter SEO invariants", () => {
     expect(source).not.toMatch(/alt="[^"]*behind[\s\p{P}]*the[\s\p{P}]*scenes[\s\p{P}]*(?:photo[\s\p{P}]*)?\d+/iu);
     expect(source).not.toMatch(/behind-the-scenes (set still|portrait-format still)/i);
   });
+
+  it("behind-the-scenes alt text describes the photo instead of repeating the caption", () => {
+    const source = readFileSync("src/pages/behind-the-scenes.mdx", "utf-8");
+    expect(source).not.toMatch(/alt="[^"]* — behind the scenes"/);
+  });
 });
