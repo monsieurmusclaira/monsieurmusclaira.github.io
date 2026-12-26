@@ -152,7 +152,7 @@ if (pageType === 'home') {
   if (!projectTitle || !role) throw new Error('Project metadata needs its exact title and credited role.');
   const projectType = schemaType || 'Movie';
   const isMovie = projectType === 'Movie';
-  const directors = director?.split(' & ').map((name) => ({ '@type': 'Person', name }));
+  const directors = director?.split(' & ').map((name) => name === SITE_NAME ? personReference : { '@type': 'Person', name });
 
   // Award strings from the film's own recorded featured award + awards list.
   // The featured award is often repeated in the awards list, so dedupe.

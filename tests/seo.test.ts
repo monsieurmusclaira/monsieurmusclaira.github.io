@@ -155,6 +155,13 @@ describe("built-site SEO invariants", () => {
   });
 });
 
+describe("owner identity", () => {
+  it("links the owner's director credit to the site's Person entity", () => {
+    const work = jsonLd(html("dist/projects/a-long-goodbye/index.html")).find((e) => e["@type"] === "CreativeWork");
+    expect(work.creator.find((p: any) => p.name === SITE_NAME)["@id"]).toBe("https://victormaes.com/#person");
+  });
+});
+
 describe("sitemap", () => {
   const sitemap = () => readFileSync("dist/sitemap-0.xml", "utf-8");
   const entries = () => [...sitemap().matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({

@@ -195,7 +195,7 @@ If a check fails:
 - [x] Task 8: Scroll reveal in CSS
 - [x] Task 9: Behind the Scenes on phones
 - [x] Task 10: Photo viewer and next-project transition
-- [ ] Task 11: Structured data
+- [x] Task 11: Structured data
 - [ ] Task 12: Remove daisyUI and dead code
 - [ ] Task 13: Describe the Behind the Scenes photos
 - [ ] Task 14: Final check
