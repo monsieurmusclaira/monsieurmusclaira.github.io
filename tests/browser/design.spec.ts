@@ -119,3 +119,66 @@ test.describe('scroll reveal', () => {
     expect(await page.locator('.scrapbook-note').first().evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
   });
 });
+
+test('behind the scenes has chapter links and stays compact on phones', async ({ page }) => {
+  await page.goto('/behind-the-scenes/');
+  const targets = await page.locator('.bts-chapters a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  expect(targets).toHaveLength(5);
+  for (const target of targets) await expect(page.locator(target)).toHaveCount(1);
+  if (page.viewportSize()!.width < 560) expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(16_000);
+});
+
+test.describe('behind the scenes photos', () => {
+  const isPhoto = (url: string) => /-bts-\d+\./.test(url);
+
+  test('load one at a time, and only near the screen', async ({ page }) => {
+    let active = 0, most = 0, total = 0;
+    await page.route((url) => isPhoto(url.pathname), async (route) => {
+      total++;
+      most = Math.max(most, ++active);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      active--;
+      await route.continue();
+    });
+    await page.goto('/behind-the-scenes/');
+    await page.waitForTimeout(1_000);
+    expect(total).toBeLessThan(8);
+
+    // Jump down: the photos now on screen load, still one by one.
+    await page.locator('#bearer-of-bad-news').evaluate((note) => note.scrollIntoView({ behavior: 'instant' }));
+    await expect.poll(() => page.locator('.polaroid img').evaluateAll((images) => {
+      const visible = images.filter((image) => {
+        const box = image.parentElement!.getBoundingClientRect();
+        return box.bottom > 0 && box.top < innerHeight;
+      }) as HTMLImageElement[];
+      return visible.length > 0 && visible.every((image) => image.complete && image.naturalWidth > 0 && image.offsetHeight > 0);
+    })).toBe(true);
+    expect(most).toBe(1);
+  });
+
+  test('line up at the top of every column', async ({ page }) => {
+    await page.goto('/behind-the-scenes/');
+    const uneven = await page.locator('.bts-scatter').evaluateAll((boards) => boards.map((board) => {
+      const tops = new Map<number, number>();
+      for (const photo of board.querySelectorAll<HTMLElement>('.polaroid')) tops.set(photo.offsetLeft, Math.min(photo.offsetTop, tops.get(photo.offsetLeft) ?? Infinity));
+      return Math.max(...tops.values()) - Math.min(...tops.values());
+    }).filter((gap) => gap > 2));
+    expect(uneven).toEqual([]);
+  });
+
+  test('carry on after a photo fails', async ({ page }) => {
+    await page.route(/a-long-goodbye-bts-01\./, (route) => route.abort());
+    await page.goto('/behind-the-scenes/');
+    const second = page.locator('.polaroid img').nth(1);
+    await page.locator('.polaroid').nth(1).scrollIntoViewIfNeeded();
+    await expect.poll(() => second.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('still show', async ({ page }) => {
+      await page.goto('/behind-the-scenes/');
+      await expect(page.locator('.polaroid img').first()).toBeVisible();
+    });
+  });
+});

@@ -193,7 +193,7 @@ If a check fails:
 - [x] Task 6: Alignment fixes
 - [x] Task 7: Filmography rows
 - [x] Task 8: Scroll reveal in CSS
-- [ ] Task 9: Behind the Scenes on phones
+- [x] Task 9: Behind the Scenes on phones
 - [ ] Task 10: Photo viewer and next-project transition
 - [ ] Task 11: Structured data
 - [ ] Task 12: Remove daisyUI and dead code

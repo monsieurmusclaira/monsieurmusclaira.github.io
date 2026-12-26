@@ -1,8 +1,8 @@
 ---
-interface Props { title: string; subtitle?: string; variant?: string; href?: string; }
-const { title, subtitle, variant, href } = Astro.props;
+interface Props { id?: string; title: string; subtitle?: string; variant?: string; href?: string; }
+const { id, title, subtitle, variant, href } = Astro.props;
 ---
-<figure class={`scrapbook-note ${variant ? 'note-' + variant : ''}`} data-aos="fade-up" data-aos-duration="500">
+<figure id={id} class={`scrapbook-note scroll-mt-28 ${variant ? 'note-' + variant : ''}`} data-aos="fade-up" data-aos-duration="500">
     <h2 class="note-title">
         {title}
     </h2>

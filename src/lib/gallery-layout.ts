@@ -5,8 +5,8 @@ export const gallerySizes = {
   full: '(min-width: 1152px) 1152px, (min-width: 768px) 100vw, calc(100vw - 32px)',
 };
 
-// Match the board's clamped padding, capped columns, 30px gaps and 13px frame.
-export const polaroidSizes = '(max-width: 560px) calc(min(380px, 100vw - max(32px, 10vw)) - 26px), (max-width: 1024px) calc((min(760px, 90vw) - 30px) / 2 - 26px), calc((min(1180px, 90vw) - 60px) / 3 - 26px)';
+// Match the board's clamped padding, capped columns, gaps and frame.
+export const polaroidSizes = '(max-width: 560px) calc((100vw - max(32px, 10vw) - 14px) / 2 - 14px), (max-width: 1024px) calc((min(760px, 90vw) - 30px) / 2 - 26px), calc((min(1180px, 90vw) - 60px) / 3 - 26px)';
 
 /** Widths for full-bleed `object-cover` images. */
 export const coverWidths = [768, 1080, 1440, 1920, 2560];

@@ -1,10 +1,15 @@
 ---
 import GalleryImage from './GalleryImage.astro';
 import { polaroidSizes } from '../lib/gallery-layout';
+import { resolveImage } from '../utils/images';
 interface Props { image: string; alt: string; caption?: string; }
 const { image, alt, caption } = Astro.props;
+const { width, height } = await resolveImage(image);
 ---
-<figure class="polaroid">
+<figure class="polaroid" style={`--photo-ratio: ${width} / ${height}`}>
   <GalleryImage image={image} alt={alt} caption={caption} sizes={polaroidSizes} widths={[384, 768, 960]} fullWidth={1200} class="polaroid-btn" />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
+<script>
+  import '../lib/photo-queue';
+</script>

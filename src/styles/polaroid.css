@@ -13,17 +13,23 @@
   column-count: 3;
   column-gap: 30px;
   max-width: 1180px;
-  margin: 0 auto;
+  margin: -20px auto 0; /* cancels the first photo's top margin */
 }
 @media (max-width: 1024px) { .bts-scatter { column-count: 2; max-width: 760px; } }
-@media (max-width: 560px)  { .bts-scatter { column-count: 1; max-width: 380px; } }
+/* ---- jump links to each production ---- */
+.bts-chapters ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; max-width: 760px; margin: 0 auto; }
+.bts-chapters a { display: inline-flex; min-height: 44px; align-items: center; font-family: var(--font-caveat), cursive; font-size: 23px; color: #eff0f6; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: rgb(239 240 246 / 0.35); }
+.bts-chapters a:hover { color: #f1d74e; }
 
 /* ---- the polaroid ---- */
 .polaroid {
   position: relative;
-  break-inside: avoid;
+  /* Inline blocks keep their top margin at the top of a column. As blocks, WebKit
+     cut off the tilted corner there and left a sliver of the previous photo. */
+  display: inline-block;
+  vertical-align: top;
   width: 100%;
-  margin: 0 auto 46px;
+  margin: 20px 0 26px;
   background: #f4f1ea;
   padding: 13px 13px 14px;
   box-shadow: 7px 10px 22px rgba(0, 0, 0, 0.5);
@@ -52,6 +58,13 @@
   height: auto;
   display: block;
   filter: saturate(0.97) contrast(1.02);
+}
+/* Photos load one by one (src/lib/photo-queue.ts). A lazy image without a box is
+   never fetched, so hiding it holds it back while the frame keeps its space.
+   Without JavaScript the browser's own lazy loading applies. */
+@media screen and (scripting: enabled) {
+  .polaroid-btn { aspect-ratio: var(--photo-ratio); background: #dcd8cd; }
+  .polaroid:not([data-shown]) img { display: none; }
 }
 .polaroid figcaption {
   font-family: var(--font-caveat), cursive;
@@ -102,6 +115,14 @@
   transform: rotate(0deg) scale(1.04) !important;
   box-shadow: 12px 18px 38px rgba(0, 0, 0, 0.6);
   z-index: 5;
+}
+
+/* ---- two compact columns on phones ---- */
+@media (max-width: 560px) {
+  .bts-scatter { column-gap: 14px; margin-top: -14px; }
+  .bts-scatter .polaroid { margin: 14px 0 12px; padding: 7px 7px 8px; }
+  .bts-scatter .polaroid figcaption { font-size: 18px; margin-top: 8px; }
+  .bts-scatter .polaroid::before { width: 56px; height: 18px; top: -9px; }
 }
 
 /* ---- post-it chapter divider ---- */
