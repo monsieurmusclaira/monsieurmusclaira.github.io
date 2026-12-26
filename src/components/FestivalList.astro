@@ -3,12 +3,12 @@ interface Props { items?: string[]; }
 const { items = [] } = Astro.props;
 ---
 <ul
-  class="w-full max-w-3xl mx-auto px-6 columns-1 md:columns-2 gap-x-16"
+  class:list={['w-full max-w-3xl mx-auto px-6', items.length > 1 && 'md:columns-2 gap-x-16']}
   data-aos="fade-up"
   data-aos-duration="600"
 >
   {items.map((name) => (
-    <li class="font-sans text-base font-light text-base-100/80 break-inside-avoid mb-2 text-center md:text-left">
+    <li class:list={['font-sans text-base font-light text-base-100/80 break-inside-avoid mb-2 text-center', items.length > 1 && 'md:text-left']}>
       {name}
     </li>
   ))}

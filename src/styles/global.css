@@ -121,6 +121,11 @@ to {
     outline: 2px solid #F1D74E;
     outline-offset: 2px;
   }
+
+  /* Jump targets (#main, #all-work) take focus for screen readers; they are not controls. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
 }
 
 /* No JavaScript: AOS never runs, so its opacity:0 gate must not apply. The .js

@@ -16,7 +16,7 @@ const gridClass = 'hero-content grid w-full grid-cols-1 md:grid-cols-2 gap-x-3 g
   <div class={gridClass} data-gallery-opening>{opening.map((item) => <ProjectGalleryItem item={item} />)}</div>
   {remaining.length > 0 && (
     <details data-gallery-expansion class="max-w-6xl mx-auto mt-8">
-      <summary class="gallery-expansion-control mx-4">
+      <summary class="gallery-expansion-control mx-auto">
         <span class="gallery-show">View all {gallery.length} stills</span>
         <span class="gallery-hide">Show fewer stills</span>
       </summary>

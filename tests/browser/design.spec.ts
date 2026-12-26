@@ -68,3 +68,19 @@ test('small film card labels keep 4.5:1 contrast over every still', async ({ pag
     }
   }
 });
+
+test('credit labels fit their column', async ({ page }) => {
+  await page.goto('/projects/burn/');
+  const overflowing = await page.locator('[data-credit-group] dt').evaluateAll((cells) => cells.filter((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell.querySelector('span')!);
+    return range.getBoundingClientRect().width > cell.getBoundingClientRect().width;
+  }).map((cell) => cell.textContent?.trim()));
+  expect(overflowing).toEqual([]);
+});
+
+test('jumping to the filmography draws no focus line across the page', async ({ page }) => {
+  await page.goto('/#all-work');
+  await expect(page.locator('#all-work')).toBeFocused();
+  expect(await page.locator('#all-work').evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+});
