@@ -127,7 +127,10 @@ to {
   @supports (animation-timeline: view()) {
     [data-aos] {
       animation: reveal linear both;
-      animation-timeline: view();
+      /* Through a variable on purpose: the CSS minifier merges a literal view()
+         into the `animation` shorthand, which browsers then reject. */
+      --reveal-timeline: view();
+      animation-timeline: var(--reveal-timeline);
       animation-range: cover 0px cover 240px;
     }
   }

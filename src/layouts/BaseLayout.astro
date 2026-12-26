@@ -50,7 +50,8 @@ const description = Astro.props.description || Astro.props.frontmatter?.descript
         </filter>
       </svg>
       <Header transition:animate="none" />
-      <main id="main" tabindex="-1" class="bg-neutral overflow-hidden">
+      {/* overflow-clip, not hidden: hidden makes this a scroll container and stops the scroll reveal. */}
+      <main id="main" tabindex="-1" class="bg-neutral flow-root overflow-clip">
         
         <slot />
       </main>      

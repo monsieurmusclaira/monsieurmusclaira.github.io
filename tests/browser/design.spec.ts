@@ -99,6 +99,28 @@ test('filmography rows share one right edge and keep titles on one line', async 
 test.describe('scroll reveal', () => {
   test.use({ reducedMotion: 'no-preference' });
 
+  test('fades content in as it scrolls into view', async ({ page }) => {
+    for (const path of ['/', '/projects/burn/', '/behind-the-scenes/']) {
+      await page.goto(path);
+      if (!await page.evaluate(() => CSS.supports('animation-timeline: view()'))) return;
+      const opacities = await page.evaluate(async () => {
+        const el = [...document.querySelectorAll<HTMLElement>('[data-aos]')].find((item) => item.getBoundingClientRect().top > innerHeight * 1.5)!;
+        const seen: number[] = [];
+        for (const depth of [60, 120, 300]) {
+          let top = 0;
+          for (let box: HTMLElement | null = el; box; box = box.offsetParent as HTMLElement | null) top += box.offsetTop;
+          scrollTo({ top: top - innerHeight + depth, behavior: 'instant' });
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          seen.push(Number(getComputedStyle(el).opacity));
+        }
+        return seen;
+      });
+      expect(opacities[0], path).toBeLessThan(0.5);
+      expect(opacities[1], path).toBeGreaterThan(opacities[0]);
+      expect(opacities[2], path).toBe(1);
+    }
+  });
+
   test('never leaves content hidden, and keeps the notes tilted', async ({ page }) => {
     for (const path of ['/', '/projects/burn/', '/behind-the-scenes/']) {
       await page.goto(path);
